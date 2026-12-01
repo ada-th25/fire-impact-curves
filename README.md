@@ -633,6 +633,18 @@ Section 39 closed with an explicit caveat: 112 of 115 safe-cluster fires came fr
 
 **Conclusion, and a correction to Section 39's verdict**: `10-20m evergreen_broadleaf` should not currently be presented as validated, the earlier significant result held only within the narrower `cluster_00` sample and did not survive the addition of genuinely independent fires. `>20m evergreen_broadleaf` remains unvalidated but now shows a promising, likely-underpowered signal worth revisiting as more fires accumulate, not a group to write off. Neither `evergreen_needleleaf` (all three heights) nor `10-20m deciduous_broadleaf`, the other groups Section 39 validated, have yet been tested this way, since the 13 clean holdout fires were all `evergreen_broadleaf`; those validations stand for now but carry the same untested representativeness risk until a cross-region holdout batch covering them becomes available.
 
+## 41. A flat, self-contained CSV export of the Artio curves, for anyone who isn't going to open a notebook
+
+Everything up to Section 40 lives in notebook cells and parquet files, fine for continuing the analysis, not something to hand someone who just wants the curves. Built a single flat CSV, one row per (height class, forest type, dNBR bin), with the binned median and 25th/75th percentile loss (clipped 0-1, matching the display convention from the cleaned-up plots), the fitted logistic curve's value at that same bin, the fit's own parameters (`l_max`, `k`, `x0`), its fire/cell counts, and its `status` (`fitted` / `degenerate_fit` / `insufficient_data`).
+
+That last column is deliberate, not an afterthought: a CSV of numbers with no status flag could get reused uncritically once separated from this file's context, someone could plot the `degenerate_fit` groups' curves exactly like the validated ones with nothing to flag the difference. `fitted_curve_value` is left blank (`NaN`) for any non-`fitted` group for the same reason, no curve line to draw for a fit this project doesn't trust.
+
+**Saved in two places:**
+- Locally on the instance: `data/processed/artio_curves_export.csv`
+- Backed up to GCS: `gs://tree-fire-510209-data/fire-impact-curves/data/processed/artio_curves_export.csv`
+
+The underlying cell tables these curves are built from are saved separately (also both locally and in the same GCS prefix): `artio_cells_current.parquet` (the original 143-fire set), `artio_holdout_cells.parquet` (the 17 cross-region fires from Section 40).
+
 ## Infrastructure
 
 - GCP project `tree-fire` (display name), project ID `tree-fire-510209`; Vertex AI Workbench instance `tree-fire-workbench`, zone `europe-west2-a`; Python venv `.venv` with earthengine-api, geemap, pandas, geopandas, pyarrow, ipykernel, rasterio, pyogrio.
